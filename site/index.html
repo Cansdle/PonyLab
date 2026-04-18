@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PonyLab Yieldizer Control</title>
+    <style>
+        :root {
+            --bg: #f0f4f2;
+            --card: #ffffff;
+            --green: #2ecc71;
+            --text: #2c3e50;
+            --border: #dcece2;
+            --err: #e74c3c;
+        }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .online { background: #e8f5e9; color: #2e7d32; }
+        .offline { background: #ffebee; color: #c62828; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        /* Сетка датчиков */
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .sensor-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .sensor-card.error { border-color: var(--err); background: #fffafa; }
+        .sensor-label { font-size: 0.75rem; color: #7f8c8d; text-transform: uppercase; font-weight: bold; }
+        .sensor-value { font-size: 2rem; font-weight: 800; margin: 10px 0; color: #1a1a1a; }
+        .sensor-raw { font-family: monospace; font-size: 0.7rem; color: #27ae60; }
+
+        /* Сетка кнопок управления */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .btn {
+            background: #ffffff; /* Белый - ВЫКЛ */
+            color: var(--text);
+            border: 2px solid var(--border);
+            padding: 25px 15px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Стиль ВКЛЮЧЕННОЙ кнопки */
+        .btn.active {
+            background: var(--green) !important;
+            border-color: var(--green) !important;
+            color: white !important;
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn:active { transform: scale(0.94); }
+        .btn-time { font-size: 0.7rem; font-weight: normal; opacity: 0.7; }
+
+        h3 { margin-left: 10px; color: #7f8c8d; font-size: 1rem; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1 style="margin:0; font-size: 1.5rem; color: #27ae60;">PonyLab Yieldizer</h1>
+            <div id="status-box" class="status-badge offline">
+                <div class="dot"></div> <span id="status-text">ПОДКЛЮЧЕНИЕ...</span>
+            </div>
+        </div>
+        <div style="text-align: right">
+            <div id="uptime" style="font-weight: bold; font-family: monospace; font-size: 1.1rem;">---</div>
+            <div style="font-size: 0.7rem; opacity: 0.5;">FIRMWARE: v1.1.5567</div>
+        </div>
+    </header>
+
+    <h3>Датчики системы</h3>
+    <div class="sensor-grid" id="sensors"></div>
+
+    <h3>Управление реле</h3>
+    <div class="controls-grid" id="buttons"></div>
+</div>
+
+<script>
+    const SENSOR_NAMES = ["pH", "EC", "T.Sol", "LVL", "Humi", "T.Air", "Lux", "PPM"];
+    const OUT_NAMES = ["pH Down", "pH Up", "Удобр. A", "Удобр. B", "Удобр. C", "Помпа", "Аэратор", "Долив", "Свет"];
+    
+    let states = [];       // Состояния из JSON
+    let localStates = {};  // Фиксатор для твоих нажатий (чтобы не сбрасывал цвет на ПК)
+
+    // Загрузка данных
+    async function loadData() {
+        try {
+            const response = await fetch('GET_state.json?t=' + Date.now());
+            const data = await response.json();
+
+            // Обновляем датчики
+            const sGrid = document.getElementById('sensors');
+            sGrid.innerHTML = data.values.map((v, i) => `
+                <div class="sensor-card ${v.e ? 'error' : ''}">
+                    <div class="sensor-label">${SENSOR_NAMES[i] || 'Sensor'}</div>
+                    <div class="sensor-value">${v.e ? 'ERR' : (v.v ? v.v.toFixed(2) : '0.00')}</div>
+                    <div class="sensor-raw">R: ${v.r ? v.r.toFixed(1) : '0'}</div>
+                </div>
+            `).join('');
+
+            // Синхронизируем состояния выходов
+            data.outs.st.forEach((remoteState, i) => {
+                // Если мы кнопку не трогали — берем состояние из файла. 
+                // Если нажали — держим наше локальное (для интерактивности на тестах).
+                if (localStates[i] === undefined) {
+                    states[i] = remoteState;
+                } else {
+                    states[i] = localStates[i];
+                }
+            });
+
+            renderButtons(data.outs.sum_on_s);
+
+            document.getElementById('uptime').innerText = "UPTIME: " + data.uptime + "s";
+            document.getElementById('status-box').className = "status-badge online";
+            document.getElementById('status-text').innerText = "ОНЛАЙН";
+        } catch (err) {
+            document.getElementById('status-box').className = "status-badge offline";
+            document.getElementById('status-text').innerText = "ОШИБКА СВЯЗИ";
+        }
+    }
+
+    // Отрисовка кнопок
+    function renderButtons(timers = []) {
+        const bGrid = document.getElementById('buttons');
+        bGrid.innerHTML = states.map((st, i) => {
+            if (i >= OUT_NAMES.length) return '';
+            const activeClass = st === 1 ? 'active' : '';
+            const minutes = timers[i] ? (timers[i] / 60).toFixed(1) : "0.0";
+            
+            return `
+                <div class="btn ${activeClass}" onclick="toggleDevice(${i})">
+                    ${OUT_NAMES[i]}
+                    <span class="btn-time">${minutes} мин</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Переключение (Интерактив + Отправка)
+    async function toggleDevice(idx) {
+        // 1. Мгновенная смена в браузере
+        const newState = states[idx] === 1 ? 0 : 1;
+        states[idx] = newState;
+        localStates[idx] = newState; // Фиксируем, чтобы loadData не сбросил цвет
+        renderButtons(); 
+
+        // 2. Формируем команду
+        const command = {
+            type: "out_ctrl",
+            num: idx,
+            state: newState,
+            time: 1
+        };
+
+        const payload = "data=" + encodeURIComponent(JSON.stringify(command));
+
+        try {
+            await fetch('POST_cmd.json', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: payload
+            });
+            console.log("Команда успешно отправлена:", command);
+        } catch (e) {
+            console.warn("Локальный режим: команда имитирована");
+        }
+    }
+
+    // Запуск
+    setInterval(loadData, 5000);
+    loadData();
+</script>
+
+</body>
+</html>
