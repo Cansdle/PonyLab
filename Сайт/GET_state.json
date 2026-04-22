@@ -1,0 +1,28 @@
+{
+  "sensors": {
+    "ph": "6.2",
+    "ec": "1.5",
+    "temp_sol": 24.1,
+    "level": "Норма",
+    "temp_air": 25.3,
+    "humidity": 65,
+    "co2": 450,
+    "light": 12000
+  },
+  "plant": {
+    "stage": "Росток",
+    "health": 95,
+    "status": "Да вроде норм, но чё то белое на листке"
+  },
+  "limits": {
+    "ph_min": 5.5,
+    "ph_max": 6.5,
+    "ec_min": 1.2,
+    "ec_max": 1.8,
+    "temp_min": 22,
+    "temp_max": 26,
+    "hum_min": 60,
+    "hum_max": 70
+  },
+  "background_url": "my_plant.jpg"
+}
