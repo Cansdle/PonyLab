@@ -1,88 +1,93 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Greenhouse | PonyLab</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Greenhouse | PonyLab</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-    <div id="main-screen" class="dashboard">
-        <header class="top-bar">
-            <div class="logo-area">
-                <h1>Smart Greenhouse</h1>
-                <p>PonyLab by Vyatsu</p>
-            </div>
-            <div class="clock-badge glass">
-                <div class="clock" id="real-time">00:00</div>
-                <div class="system-date" id="current-date">--.--.----</div>
-            </div>
-        </header>
+<div id="main-screen" class="dashboard">
 
-        <div class="main-content">
-            <aside class="panel glass sensors-panel">
-                <h2 class="panel-title">СОСТОЯНИЕ</h2>
-                <div class="sensor-list">
-                    <div class="sensor-row"><span>pH</span> <span class="val" id="ph">--</span></div>
-                    <div class="sensor-row"><span>EC</span> <span class="val" id="ec">--</span></div>
-                    <div class="sensor-row"><span>Темп. раствора</span> <span class="val" id="temp_sol">--</span></div>
-                    <div class="sensor-row"><span>Уровень воды</span> <span class="val accent" id="water_level">--</span></div>
-                    <div class="sensor-row"><span>Темп. воздуха</span> <span class="val" id="temp_air">--</span></div>
-                    <div class="sensor-row"><span>Влажность</span> <span class="val" id="humidity">--</span></div>
-                    <div class="sensor-row"><span>CO2</span> <span class="val" id="co2">--</span></div>
-                    <div class="sensor-row"><span>Свет</span> <span class="val" id="light">--</span></div>
-                </div>
-            </aside>
+  <div class="top-bar">
+	<div class="logo-area glass">
+	  <h1>Smart Greenhouse</h1>
+	  <p>PonyLab by Vyatsu</p>
+	</div>
+	<div class="clock-badge glass">
+	  <div class="clock" id="real-time">00:00</div>
+	  <div class="system-date" id="current-date">--.--.----</div>
+	</div>
+  </div>
 
-            <div class="right-column">
-                <aside class="panel glass plant-panel">
-                    <h2 class="panel-title">АНАЛИЗ РОСТА</h2>
-                    <div class="plant-info">
-                        <div class="info-block">
-                            <label>Стадия</label>
-                            <div class="status-val" id="growth_stage">--</div>
-                        </div>
-                        <div class="info-block">
-                            <label>Здоровье</label>
-                            <div class="health-bar-bg">
-                                <div class="health-bar-fill" id="health_fill" style="width: 0%"></div>
-                            </div>
-                            <div class="status-val" id="health_val">--%</div>
-                        </div>
-                        <div class="info-block">
-                            <label>Диагноз</label>
-                            <div class="status-val" id="disease" style="font-size: 0.85rem;">--</div>
-                        </div>
-                    </div>
-                </aside>
+  <main class="grid">
+	<aside class="panel glass sensors-panel">
+	  <h2 class="panel-title">СОСТОЯНИЕ</h2>
+	  <div class="sensor-list">
+		<div class="sensor-row"><span>pH</span> <span class="val" id="ph">--</span></div>
+		<div class="sensor-row"><span>EC</span> <span class="val" id="ec">--</span></div>
+		<div class="sensor-row"><span>Темп. раствора</span> <span class="val" id="temp_sol">--</span></div>
+		<div class="sensor-row"><span>Уровень воды</span> <span class="val accent" id="water_level">--</span></div>
+		<div class="sensor-row"><span>Темп. воздуха</span> <span class="val" id="temp_air">--</span></div>
+		<div class="sensor-row"><span>Влажность</span> <span class="val" id="humidity">--</span></div>
+		<div class="sensor-row"><span>CO2</span> <span class="val" id="co2">--</span></div>
+		<div class="sensor-row"><span>Свет</span> <span class="val" id="light">--</span></div>
+	  </div>
+	</aside>
 
-                <aside class="panel glass recommendations-panel">
-                    <h2 class="panel-title">РЕКОМЕНДАЦИИ</h2>
-                    <div class="sensor-list">
-                        <div class="sensor-row compact"><span>Температура</span> <span class="val" id="rec_temp">--</span></div>
-                        <div class="sensor-row compact"><span>Влажность</span> <span class="val" id="rec_hum">--</span></div>
-                        <div class="sensor-row compact"><span>EC (Соли)</span> <span class="val" id="rec_ec">--</span></div>
-                        <div class="sensor-row compact"><span>pH (Кислотность)</span> <span class="val" id="rec_ph">--</span></div>
-                    </div>
-                </aside>
-            </div>
-        </div>
+	<section class="center">
+	  <div class="photo-placeholder" id="bottom_photo">
+		<span>ЗАГРУЗКА ВИЗУАЛИЗАЦИИ...</span>
+	  </div>
+	</section>
 
-        <div class="bottom-center-panel glass">
-            <div class="photo-placeholder" id="bottom_photo">
-                <span>ЗАГРУЗКА ВИЗУАЛИЗАЦИИ...</span>
-            </div>
-        </div>
+	<div class="right-stack">
 
-        <nav class="side-nav">
-            <i class="fas fa-bars"></i>
-            <i class="fas fa-camera"></i>
-            <i class="fas fa-cog"></i>
-        </nav>
-    </div>
+	  <aside class="panel glass plant-panel">
+		<h2 class="panel-title">АНАЛИЗ РОСТА</h2>
+		<div class="plant-info">
+		  <div class="info-block">
+			<label>Стадия</label>
+			<div class="status-val" id="growth_stage">--</div>
+		  </div>
+		  <div class="info-block">
+			<label>Здоровье</label>
+			<div class="health-bar-bg">
+			  <div class="health-bar-fill" id="health_fill" style="width: 0%"></div>
+			</div>
+			<div class="status-val" id="health_val">--%</div>
+		  </div>
+		  <div class="info-block">
+			<label>Диагноз</label>
+			<div class="status-val" id="disease">--</div>
+		  </div>
+		</div>
+	  </aside>
 
-    <script src="script.js"></script>
+	  <aside class="panel glass recommendations-panel">
+		<h2 class="panel-title">РЕКОМЕНДАЦИИ</h2>
+		<div class="sensor-list">
+		  <div class="sensor-row compact"><span>Температура</span> <span class="val" id="rec_temp">--</span></div>
+		  <div class="sensor-row compact"><span>Влажность</span> <span class="val" id="rec_hum">--</span></div>
+		  <div class="sensor-row compact"><span>EC (Соли)</span> <span class="val" id="rec_ec">--</span></div>
+		  <div class="sensor-row compact"><span>pH (Кислотность)</span> <span class="val" id="rec_ph">--</span></div>
+		</div>
+	  </aside>
+
+	</div>
+
+  </main>
+
+  <nav class="side-nav">
+	<i class="fas fa-bars"></i>
+	<i class="fas fa-camera"></i>
+	<i class="fas fa-cog"></i>
+  </nav>
+
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
